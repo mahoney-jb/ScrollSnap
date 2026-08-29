@@ -221,6 +221,34 @@ enum AppText {
         text("This shortcut is already used by macOS.")
     }
 
+    static var scrollingCapture: String {
+        text("Scrolling Capture")
+    }
+
+    static var autoScroll: String {
+        text("Scroll automatically while capturing")
+    }
+
+    static var autoScrollSpeed: String {
+        text("Scroll speed")
+    }
+
+    static var autoScrollStopsAtEnd: String {
+        text("Finish when the content stops moving")
+    }
+
+    static var autoScrollAccessibilityRequirement: String {
+        text("Automatic scrolling needs Accessibility access so ScrollSnap can scroll for you.")
+    }
+
+    static var autoScrollAccessibilityGranted: String {
+        text("Accessibility access is granted.")
+    }
+
+    static var openAccessibilitySettings: String {
+        text("Open Accessibility Settings")
+    }
+
     static var launchAtLogin: String {
         text("Launch at Login")
     }

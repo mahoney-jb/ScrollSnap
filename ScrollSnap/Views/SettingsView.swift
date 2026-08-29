@@ -18,8 +18,29 @@ struct SettingsView: View {
     @AppStorage(AppLanguage.storageKey)
     private var selectedLanguageRawValue = AppLanguage.defaultValue.rawValue
     
+    @AppStorage(Constants.AutoScroll.enabledKey)
+    private var isAutoScrollEnabled = false
+
+    @AppStorage(Constants.AutoScroll.speedKey)
+    private var autoScrollSpeedRawValue = AutoScrollSpeed.defaultValue.rawValue
+
+    @AppStorage(Constants.AutoScroll.stopsAtEndKey)
+    private var autoScrollStopsAtEnd = true
+
     @State private var initialLanguageRawValue: String = ""
     @State private var shortcutFeedback: String?
+    @State private var hasAccessibilityPermission = false
+
+    private var autoScrollSpeed: Binding<AutoScrollSpeed> {
+        Binding(
+            get: {
+                AutoScrollSpeed(rawValue: autoScrollSpeedRawValue) ?? AutoScrollSpeed.defaultValue
+            },
+            set: { newValue in
+                autoScrollSpeedRawValue = newValue.rawValue
+            }
+        )
+    }
 
     private var selectedLanguage: Binding<AppLanguage> {
         Binding(
@@ -85,17 +106,19 @@ struct SettingsView: View {
                     Label(AppText.about, systemImage: "info.circle")
                 }
         }
-        .frame(width: 470, height: 390)
+        .frame(width: 470, height: 430)
         .padding(.horizontal, 16)
         .padding(.bottom, 16)
         .navigationTitle(AppText.settingsWindowTitle)
         .onAppear {
             initialLanguageRawValue = selectedLanguageRawValue
             loginItemManager.refresh()
+            hasAccessibilityPermission = AccessibilityPermission.isGranted
             onAppear()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             loginItemManager.refresh()
+            hasAccessibilityPermission = AccessibilityPermission.isGranted
         }
         .onDisappear(perform: onDisappear)
         .onExitCommand {
@@ -126,6 +149,39 @@ struct SettingsView: View {
                         shortcutFeedback = nil
                     }
                 }
+            }
+
+            Section {
+                Toggle(AppText.autoScroll, isOn: $isAutoScrollEnabled)
+
+                if isAutoScrollEnabled {
+                    Picker("\(AppText.autoScrollSpeed):", selection: autoScrollSpeed) {
+                        ForEach(AutoScrollSpeed.allCases, id: \.self) { speed in
+                            Text(speed.localizedTitle)
+                                .tag(speed)
+                        }
+                    }
+                    .pickerStyle(.menu)
+
+                    Toggle(AppText.autoScrollStopsAtEnd, isOn: $autoScrollStopsAtEnd)
+
+                    if hasAccessibilityPermission {
+                        Text(AppText.autoScrollAccessibilityGranted)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text(AppText.autoScrollAccessibilityRequirement)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+
+                        Button(AppText.openAccessibilitySettings) {
+                            AccessibilityPermission.request()
+                            AccessibilityPermission.openSettings()
+                        }
+                    }
+                }
+            } header: {
+                Text(AppText.scrollingCapture)
             }
 
             Section {

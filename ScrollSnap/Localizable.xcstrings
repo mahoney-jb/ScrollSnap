@@ -3487,6 +3487,126 @@
           }
         }
       }
+    },
+    "Accessibility access is granted." : {
+      "comment" : "Settings confirmation shown when ScrollSnap may post scroll events.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility access is granted."
+          }
+        }
+      }
+    },
+    "Automatic scrolling needs Accessibility access so ScrollSnap can scroll for you." : {
+      "comment" : "Settings hint explaining why Accessibility permission is required for automatic scrolling.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic scrolling needs Accessibility access so ScrollSnap can scroll for you."
+          }
+        }
+      }
+    },
+    "Fast" : {
+      "comment" : "Automatic scrolling speed option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast"
+          }
+        }
+      }
+    },
+    "Finish when the content stops moving" : {
+      "comment" : "Settings toggle that ends a scrolling capture once the page reaches its end.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish when the content stops moving"
+          }
+        }
+      }
+    },
+    "Medium" : {
+      "comment" : "Automatic scrolling speed option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medium"
+          }
+        }
+      }
+    },
+    "Open Accessibility Settings" : {
+      "comment" : "Button that opens the Accessibility pane of System Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Accessibility Settings"
+          }
+        }
+      }
+    },
+    "Scroll automatically while capturing" : {
+      "comment" : "Settings toggle that turns on automatic scrolling during a capture.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll automatically while capturing"
+          }
+        }
+      }
+    },
+    "Scroll speed" : {
+      "comment" : "Settings picker label for the automatic scrolling speed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll speed"
+          }
+        }
+      }
+    },
+    "Scrolling Capture" : {
+      "comment" : "Section header for the scrolling capture settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrolling Capture"
+          }
+        }
+      }
+    },
+    "Slow" : {
+      "comment" : "Automatic scrolling speed option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slow"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

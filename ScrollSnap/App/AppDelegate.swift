@@ -46,6 +46,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     
     func applicationWillTerminate(_ notification: Notification) {
+        overlayManager.prepareForTermination()
+
         if let localKeyEventMonitor {
             NSEvent.removeMonitor(localKeyEventMonitor)
             self.localKeyEventMonitor = nil

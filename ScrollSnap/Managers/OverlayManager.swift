@@ -44,6 +44,9 @@ class OverlayManager {
     private var thumbnailSessionID: UUID?
     private var captureTimer: Timer?
     private var scrollingCaptureSession: ScrollingCaptureSession?
+    private let autoScroller = AutoScrollController()
+    private var stalledFrameCount = 0
+    private var hasObservedAutoScrollMovement = false
     var thumbnailWindow: NSWindow?
     private var suspendedWindowsState: SuspendedWindowsState?
     private var activeSuspensionReasons = Set<FloatingWindowSuspensionReason>()
@@ -121,6 +124,7 @@ class OverlayManager {
         let oldRect = self.rectangle
         rectangle = clampRectangleToScreens(rect: newRect)
         saveRectangle(rectangle)
+        autoScroller.updateTarget(to: rectangle)
 
         syncOverlayWindows()
         refreshOverlays(oldFrame: oldRect, newFrame: rectangle, includesDimensionLabel: true)
@@ -256,6 +260,7 @@ class OverlayManager {
               let scrollingCaptureSession else { return }
 
         isScrollingCaptureActive = false
+        autoScroller.stop()
         invalidateCaptureTimer()
         hideOverlays()
 
@@ -303,10 +308,19 @@ class OverlayManager {
         let screenshotSessionTask = Task { @MainActor in
             await ScreenshotCaptureSession(rectangle: captureRectangle)
         }
-        let scrollingCaptureSession = ScrollingCaptureSession {
-            guard let screenshotSession = await screenshotSessionTask.value else { return nil }
-            return await screenshotSession.capture()
+        let stitchingManager = StitchingManager()
+        stitchingManager.setFrameObserver { [weak self] movement in
+            Task { @MainActor in
+                self?.handleStitchedFrame(movement: movement)
+            }
         }
+        let scrollingCaptureSession = ScrollingCaptureSession(
+            capture: {
+                guard let screenshotSession = await screenshotSessionTask.value else { return nil }
+                return await screenshotSession.capture()
+            },
+            stitcher: stitchingManager
+        )
         self.scrollingCaptureSession = scrollingCaptureSession
         isScrollingCaptureActive = true
 
@@ -338,17 +352,81 @@ class OverlayManager {
         // so the underlying app can still be scrolled
         setOverlayIgnoresMouseEvents(true)
 
+        startAutoScrollIfEnabled()
+        stitchingManager.setMovementLimit(
+            pointsPerSecond: autoScroller.isRunning ? AutoScrollSpeed.current().pointsPerSecond : nil
+        )
         setupCaptureTimer(sessionID: sessionID)
         refreshOverlays()
     }
+
+    // MARK: - Auto Scrolling
+
+    /// Starts scrolling the captured content automatically when the user opted in.
+    private func startAutoScrollIfEnabled() {
+        stalledFrameCount = 0
+        hasObservedAutoScrollMovement = false
+        guard AutoScrollSettings.isEnabled() else { return }
+
+        guard AccessibilityPermission.isGranted else {
+            // Opted in but not trusted yet: ask once, and let this capture run manually.
+            AccessibilityPermission.request()
+            return
+        }
+
+        autoScroller.start(in: rectangle)
+    }
+
+    /// Ends a capture that auto scrolling has driven to the end of the content.
+    private func handleStitchedFrame(movement: CGFloat?) {
+        guard sessionState == .capturing,
+              isScrollingCaptureActive,
+              autoScroller.isRunning,
+              autoScroller.isDelivering,
+              AutoScrollSettings.stopsAtEnd() else { return }
+
+        // An unmatched frame says nothing about whether the content moved, so it is ignored.
+        guard let movement else { return }
+
+        guard abs(movement) <= Constants.Stitching.movementDeadZone else {
+            hasObservedAutoScrollMovement = true
+            stalledFrameCount = 0
+            return
+        }
+
+        // Only content that moved at least once can have reached its end. Without this the capture
+        // would cut itself short whenever the synthetic scrolling never took effect.
+        guard hasObservedAutoScrollMovement else { return }
+
+        stalledFrameCount += 1
+        guard stalledFrameCount >= Constants.AutoScroll.stallFrameThreshold else { return }
+        captureScreenshot()
+    }
+
+    /// Releases the synthetic scrolling of a running capture and the pointer it parked.
+    func prepareForTermination() {
+        autoScroller.stop()
+        invalidateCaptureTimer()
+    }
     
     private func setupCaptureTimer(sessionID: UUID) {
-        let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
+        let timer = Timer(timeInterval: Constants.Capture.frameInterval, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 guard let self,
                       self.captureSessionID == sessionID,
                       self.isScrollingCaptureActive,
                       self.sessionState == .capturing else { return }
+
+                if self.autoScroller.isRunning {
+                    if self.autoScroller.elapsed >= Constants.AutoScroll.maximumDuration {
+                        self.captureScreenshot()
+                        return
+                    }
+
+                    // Paused because the pointer left the region: nothing is moving, and a frame
+                    // taken now would only bake in whatever the pointer is hovering over.
+                    guard self.autoScroller.isDelivering else { return }
+                }
 
                 self.scrollingCaptureSession?.requestFrame()
             }
@@ -365,6 +443,7 @@ class OverlayManager {
         self.scrollingCaptureSession = nil
         captureSessionID = nil
         isScrollingCaptureActive = false
+        autoScroller.stop()
         invalidateCaptureTimer()
         setOverlayIgnoresMouseEvents(false)
         hideOverlays()

@@ -46,6 +46,27 @@ struct Constants {
         static let collectionBehavior: NSWindow.CollectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
     }
     
+    struct Capture {
+        /// How often a frame is grabbed while a scrolling capture is running.
+        static let frameInterval: TimeInterval = 0.25
+    }
+    
+    struct AutoScroll {
+        static let enabledKey = "AutoScrollEnabled"
+        static let speedKey = "AutoScrollSpeed"
+        static let stopsAtEndKey = "AutoScrollStopsAtEnd"
+        /// How often a synthetic scroll event is posted while auto scrolling.
+        static let tickInterval: TimeInterval = 1.0 / 30.0
+        /// Consecutive stitched frames without movement before the capture is considered finished.
+        static let stallFrameThreshold = 6
+        /// Hard stop so an infinite-scroll page cannot capture forever.
+        static let maximumDuration: TimeInterval = 120.0
+        /// How far past the commanded scroll distance a measured offset may still be believed.
+        static let movementToleranceFactor: CGFloat = 2.0
+        /// Absolute slack on top of that, covering scroll easing and rounding.
+        static let movementSlack: CGFloat = 40.0
+    }
+    
     struct Stitching {
         /// Vertical movement below this many points is treated as "the content did not move".
         static let movementDeadZone: CGFloat = 3.0

@@ -8,8 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		D4A100012F20000100AA0001 /* ScrollingCaptureSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4A100022F20000100AA0001 /* ScrollingCaptureSession.swift */; };
+		D4A300012F30000100AA0001 /* AutoScrollController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4A300022F30000100AA0001 /* AutoScrollController.swift */; };
 		D4A200012F20000100AA0001 /* ScrollingCaptureSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4A200032F20000100AA0001 /* ScrollingCaptureSessionTests.swift */; };
 		D4A200022F20000100AA0001 /* StitchingManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4A200042F20000100AA0001 /* StitchingManagerTests.swift */; };
+		D4A300032F30000100AA0001 /* AutoScrollTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4A300042F30000100AA0001 /* AutoScrollTests.swift */; };
 		E10000012F10000100AA0001 /* GlobalShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000112F10000100AA0001 /* GlobalShortcut.swift */; };
 		E10000022F10000100AA0001 /* LoginItemManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000122F10000100AA0001 /* LoginItemManager.swift */; };
 		E10000042F10000100AA0001 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = E10000522F10000100AA0001 /* KeyboardShortcuts */; };
@@ -72,8 +74,10 @@
 
 /* Begin PBXFileReference section */
 		D4A100022F20000100AA0001 /* ScrollingCaptureSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollingCaptureSession.swift; sourceTree = "<group>"; };
+		D4A300022F30000100AA0001 /* AutoScrollController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoScrollController.swift; sourceTree = "<group>"; };
 		D4A200032F20000100AA0001 /* ScrollingCaptureSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollingCaptureSessionTests.swift; sourceTree = "<group>"; };
 		D4A200042F20000100AA0001 /* StitchingManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StitchingManagerTests.swift; sourceTree = "<group>"; };
+		D4A300042F30000100AA0001 /* AutoScrollTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoScrollTests.swift; sourceTree = "<group>"; };
 		D4A200052F20000100AA0001 /* ScrollSnapTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ScrollSnapTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E10000112F10000100AA0001 /* GlobalShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalShortcut.swift; sourceTree = "<group>"; };
 		E10000122F10000100AA0001 /* LoginItemManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItemManager.swift; sourceTree = "<group>"; };
@@ -140,6 +144,7 @@
 			children = (
 				D4A200032F20000100AA0001 /* ScrollingCaptureSessionTests.swift */,
 				D4A200042F20000100AA0001 /* StitchingManagerTests.swift */,
+				D4A300042F30000100AA0001 /* AutoScrollTests.swift */,
 			);
 			path = ScrollSnapTests;
 			sourceTree = "<group>";
@@ -167,6 +172,7 @@
 			children = (
 				D4BBCA6C2D5A11370022FF73 /* OverlayManager.swift */,
 				D4A100022F20000100AA0001 /* ScrollingCaptureSession.swift */,
+				D4A300022F30000100AA0001 /* AutoScrollController.swift */,
 				D4BBCA872D7276D20022FF73 /* StitchingManager.swift */,
 				E10000122F10000100AA0001 /* LoginItemManager.swift */,
 			);
@@ -404,6 +410,7 @@
 			files = (
 				D4A200012F20000100AA0001 /* ScrollingCaptureSessionTests.swift in Sources */,
 				D4A200022F20000100AA0001 /* StitchingManagerTests.swift in Sources */,
+				D4A300032F30000100AA0001 /* AutoScrollTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -420,6 +427,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D4A100012F20000100AA0001 /* ScrollingCaptureSession.swift in Sources */,
+				D4A300012F30000100AA0001 /* AutoScrollController.swift in Sources */,
 				E10000012F10000100AA0001 /* GlobalShortcut.swift in Sources */,
 				E10000022F10000100AA0001 /* LoginItemManager.swift in Sources */,
 				D40200052F00000100AA0001 /* LocalizationSupport.swift in Sources */,

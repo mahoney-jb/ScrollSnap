@@ -19,6 +19,7 @@ ScrollSnap is an open-source macOS application designed to capture scrolling scr
 
 - **Customizable Selection Area**: Resize and drag a selection rectangle to define the capture region.
 - **Scrolling Capture**: Automatically stitches multiple screenshots into a single image for capturing long content.
+- **Automatic Scrolling**: Optionally let ScrollSnap scroll the captured content for you, at a speed you choose, and finish the capture when the content reaches its end.
 - **Keyboard Shortcut**: Press `Return` while the overlay is active to start or stop scrolling capture.
 - **Interactive Menu**: Includes options to capture, save, reset positions, or cancel, with a draggable interface.
 - **Thumbnail Preview**: Displays a draggable thumbnail of the captured image with swipe-to-save or right-click options.
@@ -107,6 +108,7 @@ ScrollSnap
 │   │── ThumbnailView.swift        # Thumbnail preview UI
 │── Managers
 │   │── OverlayManager.swift       # Overlay and state management
+│   │── AutoScrollController.swift # Synthetic scrolling and Accessibility permission
 │   │── StitchingManager.swift     # Image stitching for scrolling capture
 ```
 
@@ -114,7 +116,8 @@ ScrollSnap
 
 - **Overlay System**: `OverlayManager` creates overlays on all screens, managed by `OverlayView`, which delegates drawing and interaction to `SelectionRectangleView` and `MenuBarView`.
 - **Screenshot Capture**: `ScreenshotUtilities` uses ScreenCaptureKit to capture the defined rectangle, excluding the app’s UI.
-- **Scrolling Capture**: `StitchingManager` combines screenshots into a single image using overlap detection.
+- **Scrolling Capture**: `StitchingManager` combines screenshots into a single image using overlap detection, and reports per-frame movement so a capture can end itself.
+- **Automatic Scrolling**: `AutoScrollController` posts synthetic scroll events into the capture region while the capture runs, which requires Accessibility permission.
 - **Thumbnail**: `ThumbnailView` provides an interactive preview with drag-and-drop and swipe gestures.
 
 ## Contributing

@@ -188,6 +188,9 @@ final class StitchingManager: @unchecked Sendable {
     private var runningStitchedImage: NSImage?
     private var previousImage: NSImage? // The most recent screenshot to use for comparison.
     private var hasPendingReverseOffset = false
+    private var frameObserver: ((CGFloat?) -> Void)?
+    private var commandedPointsPerSecond: CGFloat?
+    private var lastAcceptedFrameDate: Date?
     private let stitchingQueue = DispatchQueue(label: "com.scrollsnap.stitching", qos: .userInitiated)
     private let offsetEstimator: any VerticalOffsetEstimating
     private let movementDeadZone = Constants.Stitching.movementDeadZone
@@ -198,6 +201,30 @@ final class StitchingManager: @unchecked Sendable {
     
     // MARK: - Public API
     
+    /// Reports the vertical movement, in points, measured for every frame handed to `addImage`.
+    /// The value is `nil` when the frame could not be matched against its predecessor.
+    ///
+    /// - Note: The observer is invoked on the private stitching queue.
+    func setFrameObserver(_ observer: ((CGFloat?) -> Void)?) {
+        stitchingQueue.async { [weak self] in
+            self?.frameObserver = observer
+        }
+    }
+
+    /// Tells the stitcher how fast the content is being scrolled on purpose, in points per second.
+    ///
+    /// A frame that cannot be matched, or a lone upward movement held as pending, deliberately keeps
+    /// the previous reference so a later frame can still catch up. When the reference goes stale that
+    /// way — most easily where scrolling stops and restarts, and the page settles back a little — the
+    /// next match can report a jump far larger than anything that happened, and the compositor
+    /// splices in a band it has already captured. Knowing the commanded speed makes such an estimate
+    /// rejectable. Pass `nil` when the user is scrolling by hand, where nothing predicts the speed.
+    func setMovementLimit(pointsPerSecond: CGFloat?) {
+        stitchingQueue.async { [weak self] in
+            self?.commandedPointsPerSecond = pointsPerSecond
+        }
+    }
+
     func startStitching(with initialImage: NSImage) {
         // State is owned by the stitching queue, so seed it there instead of racing with `addImage`.
         stitchingQueue.async { [weak self] in
@@ -205,6 +232,7 @@ final class StitchingManager: @unchecked Sendable {
             self.runningStitchedImage = initialImage
             self.previousImage = initialImage // On start, the initial image is also the previous one.
             self.hasPendingReverseOffset = false
+            self.lastAcceptedFrameDate = Date()
         }
     }
     
@@ -226,8 +254,19 @@ final class StitchingManager: @unchecked Sendable {
             guard let offsetInPoints = self.calculateOffset(from: image, to: prevImage) else {
                 // Keep the last reliable reference so the next accepted frame can catch up.
                 self.hasPendingReverseOffset = false
+                self.frameObserver?(nil)
                 return
             }
+
+            guard self.isPlausible(offsetInPoints) else {
+                // Keep the last trusted reference; a later frame can still match it correctly.
+                self.hasPendingReverseOffset = false
+                self.frameObserver?(nil)
+                return
+            }
+
+            self.lastAcceptedFrameDate = Date()
+            self.frameObserver?(offsetInPoints)
 
             if abs(offsetInPoints) <= self.movementDeadZone {
                 self.hasPendingReverseOffset = false
@@ -276,6 +315,9 @@ final class StitchingManager: @unchecked Sendable {
                 self?.runningStitchedImage = nil
                 self?.previousImage = nil
                 self?.hasPendingReverseOffset = false
+                self?.frameObserver = nil
+                self?.commandedPointsPerSecond = nil
+                self?.lastAcceptedFrameDate = nil
                 continuation.resume(returning: finalImage)
             }
         }
@@ -362,6 +404,24 @@ final class StitchingManager: @unchecked Sendable {
             cgImage: croppedImage,
             size: pointSize(pixelWidth: cgImage.width, pixelHeight: croppedHeight, scale: scale)
         )
+    }
+
+    /// Whether a measured offset is within reach of the scrolling that was actually commanded.
+    /// Always true when the user is scrolling by hand, since nothing predicts their movement.
+    private func isPlausible(_ offsetInPoints: CGFloat) -> Bool {
+        guard let commandedPointsPerSecond else { return true }
+
+        // Frames the estimator could not match leave the reference behind, so the allowance grows
+        // with the time since the last accepted frame rather than assuming a single interval.
+        let elapsed = max(
+            Date().timeIntervalSince(lastAcceptedFrameDate ?? Date()),
+            Constants.Capture.frameInterval
+        )
+        let allowance = commandedPointsPerSecond * CGFloat(elapsed)
+            * Constants.AutoScroll.movementToleranceFactor
+            + Constants.AutoScroll.movementSlack
+
+        return abs(offsetInPoints) <= allowance
     }
 
     private func makeContext(width: Int, height: Int) -> CGContext? {
